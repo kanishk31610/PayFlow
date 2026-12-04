@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String?
+  googleId     String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wallet Wallet?
+}
+
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  balance   Decimal  @default(0.00) @db.Decimal(15, 2)
+  currency  String   @default("INR")
+  userId    Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  transactions WalletTransaction[]
+
+  ledgerEntries LedgerEntry[]
+}
+
+model WalletTransaction {
+  id                Int      @id @default(autoincrement())
+  type              String
+  amount            Decimal  @db.Decimal(15, 2)
+  status            String   @default("COMPLETED")
+  description       String?
+
+  // Other user's details for transfers
+  counterpartyName  String?
+  counterpartyEmail String?
+
+  walletId          Int
+  createdAt         DateTime @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+
+  ledgerEntries LedgerEntry[]
+}
+
+model IdempotencyKey {
+  id          Int      @id @default(autoincrement())
+  key         String
+  userId      Int
+  requestHash String
+  status      String   @default("PROCESSING")
+  response    Json?
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+model LedgerEntry {
+  id                  Int      @id @default(autoincrement())
+  walletTransactionId Int
+  walletId            Int?
+  accountType         String
+  entryType           String
+  amount              Decimal  @db.Decimal(15, 2)
+  createdAt           DateTime @default(now())
+
+  walletTransaction WalletTransaction @relation(fields: [walletTransactionId], references: [id])
+  wallet            Wallet?           @relation(fields: [walletId], references: [id])
+}

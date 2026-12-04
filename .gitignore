@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+
+# Local editor and OS files
+.DS_Store
+.vscode/
+
+# AI editor configuration
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/generated/
+backend/reset-password.js
